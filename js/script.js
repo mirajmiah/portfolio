@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     modalFeatures.innerHTML = data.features
-      .map((f) => `<li style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;font-size:14px;"><i class="bi bi-check2-circle text-success" style="margin-top:2px;"></i><span>${f}</span></li>`)
+      .map((f) => `<li style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;font-size:14px;"><i class="bi bi-check2-circle" style="color:var(--accent-glow);margin-top:2px;"></i><span>${f}</span></li>`)
       .join('');
 
     modalTechStack.innerHTML = data.technologies
