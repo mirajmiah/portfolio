@@ -1,230 +1,173 @@
-/**
- * MIRAJ MIAH — ULTRA-MODERN DEVELOPER PORTFOLIO ENGINE
- * Dynamic Spotlight, Interactive Terminal, Bento Grids, Theme Engine & Validations
- */
-
+/*--------------------------------------------------------------
+# iPortfolio Interactive Script - Miraj Miah
+--------------------------------------------------------------*/
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. DYNAMIC MOUSE SPOTLIGHT SYSTEM
-  const initSpotlightCards = () => {
-    const cards = document.querySelectorAll('.spotlight-card');
-    cards.forEach((card) => {
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        card.style.setProperty('--mouse-x', `${x}px`);
-        card.style.setProperty('--mouse-y', `${y}px`);
-      });
-    });
+  'use strict';
+
+  // 1. SIDEBAR MOBILE TOGGLE
+  const header = document.querySelector('#header');
+  const headerToggleBtn = document.querySelector('.header-toggle');
+
+  const toggleHeader = () => {
+    if (!header || !headerToggleBtn) return;
+    header.classList.toggle('header-show');
+    headerToggleBtn.classList.toggle('bi-list');
+    headerToggleBtn.classList.toggle('bi-x');
   };
-  initSpotlightCards();
 
-  // 2. THEME SYSTEM (Dark Mode Default + LocalStorage)
-  const themeToggleBtns = document.querySelectorAll('.theme-toggle-btn');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const savedTheme = localStorage.getItem('miraj_portfolio_theme') || (prefersDark ? 'dark' : 'dark'); // dark default
+  if (headerToggleBtn) {
+    headerToggleBtn.addEventListener('click', toggleHeader);
+  }
 
-  const setTheme = (theme) => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('miraj_portfolio_theme', theme);
-    themeToggleBtns.forEach((btn) => {
-      btn.innerHTML =
-        theme === 'dark'
-          ? '<i class="bi bi-sun"></i>'
-          : '<i class="bi bi-moon-stars"></i>';
-      btn.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`);
-    });
-  };
-  setTheme(savedTheme);
-
-  themeToggleBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
-      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      setTheme(newTheme);
+  document.querySelectorAll('#navmenu a').forEach((navLink) => {
+    navLink.addEventListener('click', () => {
+      if (header && header.classList.contains('header-show')) {
+        toggleHeader();
+      }
     });
   });
 
-  // 3. READING PROGRESS BAR & STICKY NAVBAR
-  const progressBar = document.getElementById('scrollProgressBar');
-  const navbar = document.getElementById('mainNav');
-  const backToTopBtn = document.getElementById('backToTopBtn');
-
-  window.addEventListener('scroll', () => {
-    const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = totalHeight > 0 ? (window.scrollY / totalHeight) * 100 : 0;
-    if (progressBar) progressBar.style.width = `${progress}%`;
-
-    if (navbar) {
-      if (window.scrollY > 25) {
-        navbar.classList.add('scrolled');
-      } else {
-        navbar.classList.remove('scrolled');
-      }
+  // 2. SCROLL TOP BUTTON
+  const scrollTopBtn = document.querySelector('.scroll-top');
+  const toggleScrollTop = () => {
+    if (!scrollTopBtn) return;
+    if (window.scrollY > 100) {
+      scrollTopBtn.classList.add('active');
+    } else {
+      scrollTopBtn.classList.remove('active');
     }
+  };
 
-    if (backToTopBtn) {
-      if (window.scrollY > 400) {
-        backToTopBtn.classList.add('visible');
-      } else {
-        backToTopBtn.classList.remove('visible');
-      }
-    }
-  }, { passive: true });
+  window.addEventListener('load', toggleScrollTop);
+  document.addEventListener('scroll', toggleScrollTop, { passive: true });
 
-  if (backToTopBtn) {
-    backToTopBtn.addEventListener('click', () => {
+  if (scrollTopBtn) {
+    scrollTopBtn.addEventListener('click', (e) => {
+      e.preventDefault();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
 
-  // 4. ACTIVE SECTION OBSERVER
-  const sections = document.querySelectorAll('section[id]');
-  const navLinks = document.querySelectorAll('.nav-link');
-
-  const highlightNav = () => {
-    const scrollPos = window.scrollY + 150;
-    sections.forEach((sec) => {
-      const top = sec.offsetTop;
-      const height = sec.offsetHeight;
-      const id = sec.getAttribute('id');
-      if (scrollPos >= top && scrollPos < top + height) {
-        navLinks.forEach((link) => {
-          link.classList.remove('active');
-          if (link.getAttribute('href') === `#${id}`) {
-            link.classList.add('active');
-          }
-        });
+  // 3. NAVMENU SCROLLSPY
+  const navmenuLinks = document.querySelectorAll('.navmenu a');
+  const navmenuScrollspy = () => {
+    const position = window.scrollY + 200;
+    navmenuLinks.forEach((link) => {
+      if (!link.hash) return;
+      const section = document.querySelector(link.hash);
+      if (!section) return;
+      if (position >= section.offsetTop && position <= section.offsetTop + section.offsetHeight) {
+        document.querySelectorAll('.navmenu a.active').forEach((activeEl) => activeEl.classList.remove('active'));
+        link.classList.add('active');
+      } else {
+        link.classList.remove('active');
       }
     });
   };
-  window.addEventListener('scroll', highlightNav, { passive: true });
+  window.addEventListener('load', navmenuScrollspy);
+  document.addEventListener('scroll', navmenuScrollspy, { passive: true });
 
-  // 5. MOBILE MENU DRAWER
-  const mobileToggleBtn = document.getElementById('mobileMenuBtn');
-  const mobileDrawer = document.getElementById('mobileNavDrawer');
-
-  if (mobileToggleBtn && mobileDrawer) {
-    mobileToggleBtn.addEventListener('click', () => {
-      const isOpen = mobileDrawer.classList.toggle('open');
-      mobileToggleBtn.innerHTML = isOpen
-        ? '<i class="bi bi-x-lg"></i>'
-        : '<i class="bi bi-list"></i>';
-    });
-
-    mobileDrawer.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        mobileDrawer.classList.remove('open');
-        mobileToggleBtn.innerHTML = '<i class="bi bi-list"></i>';
-      });
+  // 4. AOS INIT
+  if (typeof window.AOS !== 'undefined') {
+    window.AOS.init({
+      duration: 600,
+      easing: 'ease-in-out',
+      once: true,
+      mirror: false,
     });
   }
 
-  // 6. HERO INTERACTIVE CODE TERMINAL TABS
-  const terminalTabs = document.querySelectorAll('.terminal-tab-btn');
-  const terminalBody = document.getElementById('terminalContent');
+  // 5. TYPED.JS HERO SUBTITLE
+  const selectTyped = document.querySelector('.typed');
+  if (selectTyped) {
+    const typedStrings = (selectTyped.getAttribute('data-typed-items') || 'Software Developer')
+      .split(',')
+      .map((s) => s.trim());
 
-  const terminalSnippets = {
-    profile: `
-<span class="token-keyword">const</span> developer: <span class="token-property">DeveloperProfile</span> = {
-  <span class="token-property">name</span>: <span class="token-string">"Miraj Miah"</span>,
-  <span class="token-property">title</span>: <span class="token-string">"Aspiring Software Developer"</span>,
-  <span class="token-property">degree</span>: <span class="token-string">"B.Tech Computer Science & Eng"</span>,
-  <span class="token-property">institution</span>: <span class="token-string">"Siliguri Institute of Technology"</span>,
-  <span class="token-property">gradYear</span>: <span class="token-keyword">2027</span>,
-  <span class="token-property">passion</span>: <span class="token-string">"Transforming ideas into resilient digital solutions"</span>
-};
-`,
-    stack: `
-<span class="token-keyword">const</span> coreTechStack = {
-  <span class="token-property">languages</span>: [<span class="token-string">"Java"</span>, <span class="token-string">"C"</span>, <span class="token-string">"Python"</span>, <span class="token-string">"JavaScript"</span>],
-  <span class="token-property">frontend</span>: [<span class="token-string">"HTML5"</span>, <span class="token-string">"CSS3"</span>, <span class="token-string">"Tailwind CSS"</span>, <span class="token-string">"React"</span>],
-  <span class="token-property">backend</span>: [<span class="token-string">"Node.js"</span>, <span class="token-string">"Express.js"</span>, <span class="token-string">"REST APIs"</span>],
-  <span class="token-property">databases</span>: [<span class="token-string">"MongoDB"</span>, <span class="token-string">"MySQL"</span>, <span class="token-string">"SQLite"</span>],
-  <span class="token-property">tools</span>: [<span class="token-string">"Git"</span>, <span class="token-string">"GitHub"</span>, <span class="token-string">"VS Code"</span>, <span class="token-string">"Render"</span>]
-};
-`,
-    internship: `
-<span class="token-keyword">const</span> internshipExperience = {
-  <span class="token-property">role</span>: <span class="token-string">"CNS Trainee"</span>,
-  <span class="token-property">organization</span>: <span class="token-string">"Airports Authority of India (AAI)"</span>,
-  <span class="token-property">facility</span>: <span class="token-string">"Bagdogra Airport"</span>,
-  <span class="token-property">tenure</span>: <span class="token-string">"7 Sep 2026 – 6 Oct 2026"</span>,
-  <span class="token-property">domains</span>: [
-    <span class="token-string">"VHF Comm & GAGAN CNS Systems"</span>,
-    <span class="token-string">"IP Networking, TCP/IP & Ethernet"</span>,
-    <span class="token-string">"FIDS, CIDS, CCTV, EPABX & UPS"</span>,
-    <span class="token-string">"Passenger Announcement & Screening"</span>
-  ]
-};
-`
-  };
-
-  if (terminalTabs.length && terminalBody) {
-    terminalTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        terminalTabs.forEach((t) => t.classList.remove('active'));
-        tab.classList.add('active');
-        const key = tab.getAttribute('data-tab');
-        if (terminalSnippets[key]) {
-          terminalBody.innerHTML = terminalSnippets[key].trim();
-        }
+    if (typeof window.Typed !== 'undefined') {
+      new window.Typed('.typed', {
+        strings: typedStrings,
+        loop: true,
+        typeSpeed: 80,
+        backSpeed: 45,
+        backDelay: 1800,
       });
-    });
-  }
-
-  // 7. TOAST NOTIFICATION UTILITY
-  const showToast = (message) => {
-    let toast = document.getElementById('globalToast');
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.id = 'globalToast';
-      toast.className = 'toast-container';
-      document.body.appendChild(toast);
+    } else {
+      let idx = 0;
+      setInterval(() => {
+        idx = (idx + 1) % typedStrings.length;
+        selectTyped.textContent = typedStrings[idx];
+      }, 2500);
     }
-    toast.innerHTML = `<i class="bi bi-check2-circle text-emerald-400"></i> <span>${message}</span>`;
-    toast.classList.add('active');
-    setTimeout(() => {
-      toast.classList.remove('active');
-    }, 2800);
+  }
+
+  // 6. ANIMATE SKILLS PROGRESS BARS ON VIEW
+  const skillsSection = document.querySelector('.skills-animation');
+  const animateSkills = () => {
+    if (!skillsSection) return;
+    const progressBars = skillsSection.querySelectorAll('.progress .progress-bar');
+    progressBars.forEach((bar) => {
+      const val = bar.getAttribute('aria-valuenow');
+      if (val) bar.style.width = `${val}%`;
+    });
   };
 
-  // 8. CLIPBOARD COPY (Email)
-  const copyEmailBtns = document.querySelectorAll('.btn-copy-email');
-  copyEmailBtns.forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const email = 'mirajmiah964@gmail.com';
-      navigator.clipboard.writeText(email).then(() => {
-        showToast('Email copied to clipboard: mirajmiah964@gmail.com');
-      }).catch(() => {
-        showToast('Contact: mirajmiah964@gmail.com');
-      });
-    });
-  });
+  if (skillsSection && 'IntersectionObserver' in window) {
+    const skillsObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animateSkills();
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+    skillsObserver.observe(skillsSection);
+  } else {
+    animateSkills();
+  }
 
-  // 9. PROJECT FILTERING SYSTEM
-  const projectFilters = document.querySelectorAll('.project-filter-btn');
-  const projectCards = document.querySelectorAll('.project-card');
+  // 7. GLIGHTBOX INIT
+  if (typeof window.GLightbox !== 'undefined') {
+    window.GLightbox({ selector: '.glightbox' });
+  }
 
-  projectFilters.forEach((btn) => {
+  // 8. PORTFOLIO CATEGORY FILTERS
+  const filterButtons = document.querySelectorAll('.portfolio-filters li');
+  const portfolioItems = document.querySelectorAll('.portfolio-item');
+
+  filterButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      projectFilters.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      const category = btn.getAttribute('data-category');
+      filterButtons.forEach((b) => b.classList.remove('filter-active'));
+      btn.classList.add('filter-active');
 
-      projectCards.forEach((card) => {
-        const cardCat = card.getAttribute('data-category');
-        if (category === 'all' || cardCat === category) {
-          card.style.display = 'flex';
-          setTimeout(() => { card.style.opacity = '1'; }, 10);
+      const filter = btn.getAttribute('data-filter');
+      portfolioItems.forEach((item) => {
+        if (filter === '*' || item.classList.contains(filter.replace('.', ''))) {
+          item.style.display = '';
         } else {
-          card.style.opacity = '0';
-          setTimeout(() => { card.style.display = 'none'; }, 200);
+          item.style.display = 'none';
         }
       });
     });
   });
+
+  // 9. TOAST NOTIFICATION HELPER
+  const toastEl = document.getElementById('toastNotification');
+  const toastMsgEl = document.getElementById('toastMessage');
+  let toastTimeout;
+
+  const showToast = (msg) => {
+    if (!toastEl || !toastMsgEl) return;
+    toastMsgEl.textContent = msg;
+    toastEl.classList.add('active');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      toastEl.classList.remove('active');
+    }, 3400);
+  };
 
   // 10. PROJECT FEATURE DETAILS MODAL
   const modalOverlay = document.getElementById('projectModalOverlay');
@@ -314,11 +257,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     modalFeatures.innerHTML = data.features
-      .map((f) => `<li style="display:flex;align-items:flex-start;gap:0.5rem;margin-bottom:0.5rem;font-size:0.875rem;"><i class="bi bi-check2-circle" style="color:var(--accent-emerald);margin-top:0.15rem;"></i><span>${f}</span></li>`)
+      .map((f) => `<li style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;font-size:14px;"><i class="bi bi-check2-circle text-success" style="margin-top:2px;"></i><span>${f}</span></li>`)
       .join('');
 
     modalTechStack.innerHTML = data.technologies
-      .map((t) => `<span class="project-tag" style="font-size:0.75rem;">${t}</span>`)
+      .map((t) => `<span class="project-tag-pill">${t}</span>`)
       .join('');
 
     modalOverlay.classList.add('open');
@@ -345,7 +288,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeProjectModal();
+    if (e.key === 'Escape' && modalOverlay && modalOverlay.classList.contains('open')) {
+      closeProjectModal();
+    }
   });
 
   // 11. CONTACT FORM STRICT EMAIL VERIFICATION & REAL INBOX DELIVERY
@@ -374,7 +319,6 @@ document.addEventListener('DOMContentLoaded', () => {
     'sit.ac.in'
   ]);
 
-  // Asynchronous Domain & MX Mail Server verification via DNS-over-HTTPS
   async function verifyEmailDomainExists(domain) {
     const cleanDomain = domain.toLowerCase().trim();
 
@@ -398,11 +342,10 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       clearTimeout(timeoutId);
 
-      if (!res.ok) return { ok: true }; // Network fallback
+      if (!res.ok) return { ok: true };
 
       const data = await res.json();
 
-      // Status 3 = NXDOMAIN (Domain does not exist)
       if (data.Status === 3) {
         return { ok: false, reason: `The email domain "@${cleanDomain}" does not exist.` };
       }
@@ -413,7 +356,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return { ok: false, reason: `The domain "@${cleanDomain}" has no active mail exchange (MX) servers.` };
       }
 
-      // Check for Null MX (RFC 7505) e.g. "0 ."
       const hasValidMx = data.Answer.some((ans) => {
         if (!ans.data) return false;
         const d = ans.data.trim();
@@ -430,7 +372,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Format and Provider Syntax Check
   const checkEmailSyntaxAndRules = (value) => {
     if (!value) {
       return { ok: false, reason: 'Email address is required to submit.' };
@@ -443,16 +384,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const parts = value.split('@');
     const userPart = parts[0];
     const domainPart = parts[1].toLowerCase();
-    const domainName = domainPart.split('.')[0]; // e.g. "ma" in "ma.com"
+    const domainName = domainPart.split('.')[0];
 
-    // Primary trusted email services
     const TRUSTED_PROVIDERS = new Set([
       'gmail.com', 'outlook.com', 'yahoo.com', 'hotmail.com',
       'icloud.com', 'proton.me', 'protonmail.com', 'zoho.com',
       'live.com', 'aol.com', 'gmx.com', 'ymail.com', 'sit.ac.in'
     ]);
 
-    // Reject random, ultra-short or suspicious domains like ma.com
     if (!TRUSTED_PROVIDERS.has(domainPart)) {
       if (
         domainName.length < 4 &&
@@ -467,7 +406,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // Check specific provider requirements to prevent fake handles
     if (domainPart === 'gmail.com') {
       if (userPart.length < 6) {
         return { ok: false, reason: 'Gmail usernames must be at least 6 characters long.' };
@@ -531,7 +469,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Check domain existence
       const domainCheck = await verifyEmailDomainExists(check.domain);
       if (!domainCheck.ok) {
         emailInput.classList.add('is-invalid');
@@ -584,7 +521,6 @@ document.addEventListener('DOMContentLoaded', () => {
         'Please enter a message with at least 10 characters.'
       );
 
-      // Email Syntax & Rule Check - STRICT BLOCK
       const emailVal = emailInput ? emailInput.value.trim() : '';
       const emailCheck = checkEmailSyntaxAndRules(emailVal);
       if (!emailCheck.ok) {
@@ -592,15 +528,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (emailErrorEl) emailErrorEl.innerHTML = `<i class="bi bi-exclamation-circle"></i> ${emailCheck.reason}`;
         emailInput.focus();
         showToast(emailCheck.reason);
-        return false; // STRICT: Abort! Never send on invalid email!
+        return false;
       }
 
       if (!isValid) return false;
 
-      // Email Domain Verification before submitting
       const originalText = submitBtn.innerHTML;
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="bi bi-arrow-repeat animate-spin"></i> Verifying email domain...';
+      submitBtn.innerHTML = 'Verifying email domain...';
 
       const domainCheck = await verifyEmailDomainExists(emailCheck.domain);
       if (!domainCheck.ok) {
@@ -610,19 +545,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (emailErrorEl) emailErrorEl.innerHTML = `<i class="bi bi-x-circle"></i> ${domainCheck.reason}`;
         emailInput.focus();
         showToast(domainCheck.reason);
-        return false; // STRICT: Form will NOT be submitted
+        return false;
       }
 
-      // Real Delivery to Miraj Miah's inbox
-      submitBtn.innerHTML = '<i class="bi bi-send animate-pulse"></i> Sending message...';
+      submitBtn.innerHTML = 'Sending message...';
 
       try {
         const formData = new FormData(contactForm);
         const res = await fetch('https://formsubmit.co/ajax/mirajmiah964@gmail.com', {
           method: 'POST',
-          headers: {
-            'Accept': 'application/json'
-          },
+          headers: { Accept: 'application/json' },
           body: formData
         });
 
@@ -639,25 +571,15 @@ document.addEventListener('DOMContentLoaded', () => {
         // Fallback below if fetch fails
       }
 
-      // Fallback: If network / CORS prevented AJAX, open user mail client with prefilled information
       submitBtn.disabled = false;
       submitBtn.innerHTML = originalText;
 
-      const mailtoUrl = `mailto:mirajmiah964@gmail.com?subject=${encodeURIComponent(
-        `[Portfolio Inquiry] ${subjectInput.value.trim()}`
-      )}&body=${encodeURIComponent(
-        `Hi Miraj,\n\nName: ${nameInput.value.trim()}\nEmail: ${emailInput.value.trim()}\n\nMessage:\n${messageInput.value.trim()}`
-      )}`;
-
-      window.location.href = mailtoUrl;
-
-      contactForm.style.display = 'none';
-      if (contactSuccessMsg) contactSuccessMsg.style.display = 'block';
-      showToast('Default mail app opened with your draft.');
+      const subjectEnc = encodeURIComponent(`[Portfolio Inquiry] ${subjectInput.value.trim()}`);
+      const bodyEnc = encodeURIComponent(
+        `Hi Miraj,\n\nName: ${nameInput.value.trim()}\nEmail: ${emailVal}\n\nMessage:\n${messageInput.value.trim()}\n`
+      );
+      window.location.href = `mailto:mirajmiah964@gmail.com?subject=${subjectEnc}&body=${bodyEnc}`;
+      showToast('Opening your email client to send message...');
     });
   }
-
-  // 12. DYNAMIC COPYRIGHT YEAR
-  const yearEl = document.getElementById('copyrightYear');
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
 });
