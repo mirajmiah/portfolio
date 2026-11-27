@@ -19,14 +19,6 @@ document.addEventListener('DOMContentLoaded', () => {
     headerToggleBtn.addEventListener('click', toggleHeader);
   }
 
-  document.querySelectorAll('#navmenu a').forEach((navLink) => {
-    navLink.addEventListener('click', () => {
-      if (header && header.classList.contains('header-show')) {
-        toggleHeader();
-      }
-    });
-  });
-
   // 2. SCROLL TOP BUTTON
   const scrollTopBtn = document.querySelector('.scroll-top');
   const toggleScrollTop = () => {
@@ -48,36 +40,189 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 3. NAVMENU SCROLLSPY
+  // 3. PURECOUNTER STATS ANIMATION
+  let countersAnimated = false;
+  const animateCounters = (force = false) => {
+    const counters = document.querySelectorAll('.purecounter');
+    if (!counters.length) return;
+    if (countersAnimated && !force) return;
+    countersAnimated = true;
+
+    counters.forEach((counter) => {
+      const endVal = parseInt(counter.getAttribute('data-purecounter-end') || counter.textContent.trim(), 10) || 0;
+      const startVal = parseInt(counter.getAttribute('data-purecounter-start') || '0', 10) || 0;
+      const duration = 1200;
+      const startTime = performance.now();
+
+      const step = (currentTime) => {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+        const current = Math.floor(startVal + (endVal - startVal) * ease);
+        counter.textContent = current;
+
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          counter.textContent = endVal;
+        }
+      };
+      requestAnimationFrame(step);
+    });
+  };
+
+  // 4. ANIMATE SKILLS PROGRESS BARS ON VIEW / SWITCH
+  const skillsSection = document.querySelector('.skills-animation') || document.getElementById('skills');
+  const animateSkills = (resetFirst = false) => {
+    if (!skillsSection) return;
+    const progressBars = skillsSection.querySelectorAll('.progress .progress-bar');
+    if (!progressBars.length) return;
+
+    if (resetFirst) {
+      progressBars.forEach((bar) => {
+        bar.style.transition = 'none';
+        bar.style.width = '0%';
+      });
+      void skillsSection.offsetWidth;
+      requestAnimationFrame(() => {
+        progressBars.forEach((bar) => {
+          bar.style.transition = 'width 1s cubic-bezier(0.16, 1, 0.3, 1)';
+          const val = bar.getAttribute('aria-valuenow') || '0';
+          bar.style.width = `${val}%`;
+        });
+      });
+    } else {
+      progressBars.forEach((bar) => {
+        bar.style.transition = 'width 1s cubic-bezier(0.16, 1, 0.3, 1)';
+        const val = bar.getAttribute('aria-valuenow') || '0';
+        bar.style.width = `${val}%`;
+      });
+    }
+  };
+
+  // 5. SECTION SWITCH & ENTRANCE ANIMATION CONTROLLER
+  let isTransitioning = false;
+  const triggerSectionTransition = (section, resetInteractive = true) => {
+    if (!section) return;
+
+    // Reset and trigger CSS entrance animation
+    section.classList.remove('section-switching');
+    void section.offsetWidth; // Force reflow
+    section.classList.add('section-switching');
+
+    // Trigger specific interactive animations inside the section
+    if (section.id === 'skills' || section.querySelector('.skills-animation')) {
+      animateSkills(resetInteractive);
+    }
+    if (section.id === 'stats' || section.querySelector('.purecounter')) {
+      animateCounters(resetInteractive);
+    }
+
+    if (typeof window.AOS !== 'undefined') {
+      setTimeout(() => {
+        window.AOS.refresh();
+      }, 100);
+    }
+  };
+
+  // 6. INTERNAL ANCHOR NAVIGATION & SECTION SWITCHING
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', (e) => {
+      const hash = anchor.getAttribute('href');
+      if (!hash || hash === '#') return;
+      const targetSection = document.querySelector(hash);
+      if (!targetSection) return;
+
+      e.preventDefault();
+
+      // Close mobile sidebar if open
+      if (header && header.classList.contains('header-show')) {
+        toggleHeader();
+      }
+
+      // Update active nav link
+      document.querySelectorAll('#navmenu a').forEach((link) => {
+        if (link.getAttribute('href') === hash) {
+          document.querySelectorAll('#navmenu a.active').forEach((activeEl) => activeEl.classList.remove('active'));
+          link.classList.add('active');
+        }
+      });
+
+      // Smooth scroll to target section
+      isTransitioning = true;
+      targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      // Trigger section entrance animation
+      triggerSectionTransition(targetSection, true);
+
+      setTimeout(() => {
+        isTransitioning = false;
+      }, 800);
+    });
+  });
+
+  // 7. NAVMENU SCROLLSPY
   const navmenuLinks = document.querySelectorAll('.navmenu a');
+  const sections = document.querySelectorAll('section');
+
   const navmenuScrollspy = () => {
-    const position = window.scrollY + 200;
+    if (isTransitioning) return;
+    const position = window.scrollY + 220;
+
     navmenuLinks.forEach((link) => {
       if (!link.hash) return;
       const section = document.querySelector(link.hash);
       if (!section) return;
+
       if (position >= section.offsetTop && position <= section.offsetTop + section.offsetHeight) {
-        document.querySelectorAll('.navmenu a.active').forEach((activeEl) => activeEl.classList.remove('active'));
-        link.classList.add('active');
-      } else {
-        link.classList.remove('active');
+        if (!link.classList.contains('active')) {
+          document.querySelectorAll('.navmenu a.active').forEach((activeEl) => activeEl.classList.remove('active'));
+          link.classList.add('active');
+        }
       }
     });
   };
+
   window.addEventListener('load', navmenuScrollspy);
   document.addEventListener('scroll', navmenuScrollspy, { passive: true });
 
-  // 4. AOS INIT
+  // 8. SECTION INTERSECTION OBSERVER FOR NATURAL SCROLL ANIMATION
+  if ('IntersectionObserver' in window) {
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const sec = entry.target;
+            if (sec.id === 'skills' || sec.querySelector('.skills-animation')) {
+              animateSkills(false);
+            }
+            if (sec.id === 'stats' || sec.querySelector('.purecounter')) {
+              animateCounters(false);
+            }
+          }
+        });
+      },
+      { threshold: 0.18 }
+    );
+
+    sections.forEach((sec) => sectionObserver.observe(sec));
+  } else {
+    animateSkills(false);
+    animateCounters(false);
+  }
+
+  // 9. AOS INIT WITH RE-ANIMATION ENABLED
   if (typeof window.AOS !== 'undefined') {
     window.AOS.init({
-      duration: 600,
-      easing: 'ease-in-out',
-      once: true,
-      mirror: false,
+      duration: 650,
+      easing: 'ease-out-cubic',
+      once: false,
+      mirror: true,
+      offset: 50,
     });
   }
 
-  // 5. TYPED.JS HERO SUBTITLE
+  // 10. TYPED.JS HERO SUBTITLE
   const selectTyped = document.querySelector('.typed');
   if (selectTyped) {
     const typedStrings = (selectTyped.getAttribute('data-typed-items') || 'Software Developer')
@@ -99,34 +244,6 @@ document.addEventListener('DOMContentLoaded', () => {
         selectTyped.textContent = typedStrings[idx];
       }, 2500);
     }
-  }
-
-  // 6. ANIMATE SKILLS PROGRESS BARS ON VIEW
-  const skillsSection = document.querySelector('.skills-animation');
-  const animateSkills = () => {
-    if (!skillsSection) return;
-    const progressBars = skillsSection.querySelectorAll('.progress .progress-bar');
-    progressBars.forEach((bar) => {
-      const val = bar.getAttribute('aria-valuenow');
-      if (val) bar.style.width = `${val}%`;
-    });
-  };
-
-  if (skillsSection && 'IntersectionObserver' in window) {
-    const skillsObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            animateSkills();
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.2 }
-    );
-    skillsObserver.observe(skillsSection);
-  } else {
-    animateSkills();
   }
 
   // 7. GLIGHTBOX INIT
