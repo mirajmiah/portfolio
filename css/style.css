@@ -331,7 +331,8 @@ section,
   overflow: hidden;
 }
 
-.hero img {
+.hero img,
+.hero .hero-bg-img {
   position: absolute;
   top: 0;
   right: 0;
