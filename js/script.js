@@ -40,110 +40,103 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 3. STATS NUMBER COUNTER (ANIMATES ON EVERY SWITCH TO STATS)
+  // 3. STATS NUMBER COUNTER (SMOOTH FLICKER-FREE COUNT UP)
+  let statsObserved = false;
   const animateCounters = () => {
     const counters = document.querySelectorAll('.purecounter');
     if (!counters.length) return;
 
-    counters.forEach((counter, idx) => {
+    counters.forEach((counter) => {
       const endVal = parseInt(counter.getAttribute('data-purecounter-end') || counter.textContent.trim(), 10) || 0;
-      const startVal = parseInt(counter.getAttribute('data-purecounter-start') || '0', 10) || 0;
-      counter.textContent = startVal;
+      const startVal = 0;
+      const duration = 1000;
+      const startTime = performance.now();
 
-      setTimeout(() => {
-        const duration = 1000;
-        const startTime = performance.now();
+      const step = (currentTime) => {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+        const current = Math.floor(startVal + (endVal - startVal) * ease);
+        counter.textContent = current;
 
-        const step = (currentTime) => {
-          const elapsed = currentTime - startTime;
-          const progress = Math.min(elapsed / duration, 1);
-          const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-          const current = Math.floor(startVal + (endVal - startVal) * ease);
-          counter.textContent = current;
-
-          if (progress < 1) {
-            requestAnimationFrame(step);
-          } else {
-            counter.textContent = endVal;
-          }
-        };
-        requestAnimationFrame(step);
-      }, idx * 70 + 60);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          counter.textContent = endVal;
+        }
+      };
+      requestAnimationFrame(step);
     });
   };
 
-  // 4. SKILLS PROGRESS BARS (ANIMATES FROM 0% EVERY TIME SWITCHED)
+  // 4. SKILLS PROGRESS BARS (SMOOTH FILL WITHOUT JITTER)
   const animateSkills = () => {
     const skillsSec = document.getElementById('skills');
     if (!skillsSec) return;
     const progressBars = skillsSec.querySelectorAll('.progress .progress-bar');
     if (!progressBars.length) return;
 
-    // Reset immediately to 0
+    progressBars.forEach((bar) => {
+      const val = bar.getAttribute('aria-valuenow') || '0';
+      bar.style.transition = 'width 1s cubic-bezier(0.16, 1, 0.3, 1)';
+      bar.style.width = `${val}%`;
+    });
+  };
+
+  const replaySkills = () => {
+    const skillsSec = document.getElementById('skills');
+    if (!skillsSec) return;
+    const progressBars = skillsSec.querySelectorAll('.progress .progress-bar');
+    if (!progressBars.length) return;
+
     progressBars.forEach((bar) => {
       bar.style.transition = 'none';
       bar.style.width = '0%';
     });
 
-    void skillsSec.offsetWidth; // Force reflow
-
-    // Animate smoothly to target values with staggered timing
-    setTimeout(() => {
-      progressBars.forEach((bar, idx) => {
-        setTimeout(() => {
-          bar.style.transition = 'width 0.95s cubic-bezier(0.16, 1, 0.3, 1)';
-          const val = bar.getAttribute('aria-valuenow') || '0';
-          bar.style.width = `${val}%`;
-        }, idx * 60);
-      });
-    }, 100);
-  };
-
-  // 5. MASTER SECTION SWITCH ANIMATION CONTROLLER (EVERY TIME SWITCHED)
-  let activeSectionId = '';
-  let isNavClickTransition = false;
-
-  const triggerSectionTransition = (section, isClick = false) => {
-    if (!section) return;
-
-    const executeSwitch = () => {
-      // Clean previous switching class from all sections
-      document.querySelectorAll('section').forEach((s) => {
-        s.classList.remove('section-switching');
-      });
-
-      // Force reflow and apply fresh switching animation
-      void section.offsetWidth;
-      section.classList.add('section-switching');
-
-      // Refresh AOS elements inside this section
-      section.querySelectorAll('.aos-animate').forEach((el) => {
-        el.classList.remove('aos-animate');
-      });
-      void section.offsetWidth;
+    requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        section.querySelectorAll('[data-aos]').forEach((el) => {
-          el.classList.add('aos-animate');
+        progressBars.forEach((bar, idx) => {
+          const val = bar.getAttribute('aria-valuenow') || '0';
+          setTimeout(() => {
+            bar.style.transition = 'width 0.9s cubic-bezier(0.16, 1, 0.3, 1)';
+            bar.style.width = `${val}%`;
+          }, idx * 40);
         });
       });
+    });
+  };
 
-      // Trigger section-specific dynamic features
-      if (section.id === 'skills' || section.querySelector('.skills-animation')) {
+  // 5. SECTION ACTIVATION PULSE (NO FLICKER)
+  const activateSectionEffect = (section, isClick = false) => {
+    if (!section) return;
+
+    // Remove pulse class from all sections
+    document.querySelectorAll('section').forEach((s) => s.classList.remove('section-active-pulse'));
+
+    // Trigger pulse on the target section without reflow flashing
+    requestAnimationFrame(() => {
+      section.classList.add('section-active-pulse');
+    });
+
+    if (section.id === 'skills' || section.querySelector('.skills-animation')) {
+      if (isClick) {
+        replaySkills();
+      } else {
         animateSkills();
       }
-      if (section.id === 'stats' || section.querySelector('.purecounter')) {
+    }
+
+    if (section.id === 'stats' || section.querySelector('.purecounter')) {
+      if (isClick || !statsObserved) {
+        statsObserved = true;
         animateCounters();
       }
-    };
-
-    if (isClick) {
-      setTimeout(executeSwitch, 200);
-    } else {
-      executeSwitch();
     }
   };
 
   // 6. INTERNAL ANCHOR NAVIGATION & SECTION SWITCHING
+  let isNavClicking = false;
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener('click', (e) => {
       const hash = anchor.getAttribute('href');
@@ -166,35 +159,30 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
 
-      activeSectionId = targetSection.id;
-      isNavClickTransition = true;
-
-      // Smooth scroll to target section
+      isNavClicking = true;
       targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-      // Trigger animation every time!
-      triggerSectionTransition(targetSection, true);
+      activateSectionEffect(targetSection, true);
 
       setTimeout(() => {
-        isNavClickTransition = false;
-      }, 750);
+        isNavClicking = false;
+      }, 700);
     });
   });
 
-  // 7. NAVMENU SCROLLSPY (Triggers animation when switching sections via scrolling)
+  // 7. NAVMENU SCROLLSPY (NATURAL, STABLE SCROLLING)
   const navmenuLinks = document.querySelectorAll('.navmenu a');
   const sections = document.querySelectorAll('section');
 
+  let currentActiveId = '';
   const navmenuScrollspy = () => {
-    if (isNavClickTransition) return;
+    if (isNavClicking) return;
     const position = window.scrollY + 200;
 
     sections.forEach((section) => {
       if (position >= section.offsetTop && position <= section.offsetTop + section.offsetHeight) {
-        if (activeSectionId !== section.id) {
-          activeSectionId = section.id;
+        if (currentActiveId !== section.id) {
+          currentActiveId = section.id;
 
-          // Update active link in sidebar
           navmenuLinks.forEach((link) => {
             if (link.getAttribute('href') === `#${section.id}`) {
               document.querySelectorAll('.navmenu a.active').forEach((a) => a.classList.remove('active'));
@@ -202,8 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
           });
 
-          // Animate section entrance on switch!
-          triggerSectionTransition(section, false);
+          activateSectionEffect(section, false);
         }
       }
     });
@@ -212,18 +199,45 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('load', () => {
     navmenuScrollspy();
     const initialSec = document.querySelector('section');
-    if (initialSec) triggerSectionTransition(initialSec, false);
+    if (initialSec) activateSectionEffect(initialSec, false);
   });
   document.addEventListener('scroll', navmenuScrollspy, { passive: true });
 
-  // 9. AOS INIT WITH RE-ANIMATION ENABLED
+  // 8. SECTION INTERSECTION OBSERVER FOR SKILLS / STATS FIRST VIEW
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const sec = entry.target;
+            if (sec.id === 'skills' || sec.querySelector('.skills-animation')) {
+              animateSkills();
+            }
+            if (sec.id === 'stats' || sec.querySelector('.purecounter')) {
+              if (!statsObserved) {
+                statsObserved = true;
+                animateCounters();
+              }
+            }
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+    sections.forEach((sec) => observer.observe(sec));
+  } else {
+    animateSkills();
+    animateCounters();
+  }
+
+  // 9. AOS INIT WITH STABLE EASING
   if (typeof window.AOS !== 'undefined') {
     window.AOS.init({
       duration: 650,
       easing: 'ease-out-cubic',
-      once: false,
-      mirror: true,
-      offset: 50,
+      once: true,
+      mirror: false,
+      offset: 40,
     });
   }
 
