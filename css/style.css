@@ -519,89 +519,77 @@ section,
 # Hero Responsive Rules (Mobile & Tablet)
 --------------------------------------------------------------*/
 @media (max-width: 991px) {
-  /* Full-screen hero — image covers entire viewport as background */
+  /* Mobile hero: Full screen viewport with image full-width on top and text directly under it */
   .hero {
     min-height: 100svh;
-    padding: 0;
+    padding: 70px 16px 36px;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    align-items: stretch;
-    text-align: left;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
     position: relative;
     overflow: hidden;
+    gap: 16px;
   }
 
-  /* Full-screen background image */
+  .hero:before {
+    display: none;
+  }
+
+  /* Full-width clean portrait image */
   .hero img,
   .hero .hero-bg-img {
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    max-width: none !important;
-    max-height: none !important;
-    object-fit: cover !important;
-    object-position: center top !important;
-    opacity: 1 !important;
-    z-index: 1;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
     transform: none !important;
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
-    filter: none !important;
-    margin: 0 !important;
-  }
-
-  /* Dark gradient overlay so text is readable over image */
-  .hero:before {
-    display: block;
-    content: "";
-    position: absolute;
-    inset: 0;
+    width: 100% !important;
+    max-width: 440px !important;
+    height: auto !important;
+    max-height: 48vh !important;
+    object-fit: contain !important;
+    object-position: center bottom !important;
+    opacity: 1 !important;
     z-index: 2;
-    pointer-events: none;
-    background: linear-gradient(
-      to bottom,
-      rgba(5, 11, 20, 0.08) 0%,
-      rgba(5, 11, 20, 0.15) 35%,
-      rgba(5, 11, 20, 0.70) 60%,
-      rgba(5, 11, 20, 0.95) 80%,
-      #050b14 100%
-    );
+    margin: 0 auto !important;
+    -webkit-mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
+    filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
   }
 
-  /* Text block at bottom */
+  /* Text situated directly UNDER the image */
   .hero .container {
     position: relative;
     z-index: 3;
     width: 100%;
     max-width: 100%;
-    padding: 0 24px 48px;
-    margin: 0;
-    text-align: left;
+    padding: 0 10px;
+    margin: 0 auto;
+    text-align: center;
   }
 
   .hero h2 {
-    font-size: 36px;
-    line-height: 1.1;
+    font-size: 34px;
+    line-height: 1.15;
     margin-bottom: 6px;
     color: #ffffff;
-    text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+    text-align: center;
   }
 
   .hero p {
-    font-size: 19px;
+    font-size: 18px;
     margin-top: 4px;
     color: #cbd5e1;
+    text-align: center;
   }
 
   .hero-actions {
-    margin-top: 20px;
+    margin-top: 18px;
     display: flex;
-    justify-content: flex-start;
+    justify-content: center;
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
@@ -621,40 +609,63 @@ section,
 }
 
 @media (max-width: 480px) {
+  .hero {
+    padding: 60px 12px 28px;
+    gap: 12px;
+  }
+
+  .hero img,
+  .hero .hero-bg-img {
+    max-width: 100% !important;
+    max-height: 44vh !important;
+  }
+
   .hero .container {
-    padding: 0 20px 40px;
+    padding: 0 8px;
   }
 
   .hero h2 {
-    font-size: 32px;
+    font-size: 28px;
   }
 
   .hero p {
-    font-size: 17px;
+    font-size: 16px;
   }
 
   .hero-actions {
     gap: 10px;
+    margin-top: 14px;
   }
 
   .btn-hero-primary,
   .btn-hero-outline {
-    padding: 9px 18px;
+    padding: 8px 18px;
     font-size: 13.5px;
   }
 }
 
 @media (max-height: 680px) and (max-width: 991px) {
+  .hero {
+    min-height: auto;
+    padding: 50px 12px 20px;
+    gap: 8px;
+  }
+
+  .hero img,
+  .hero .hero-bg-img {
+    max-height: 38vh !important;
+  }
+
   .hero .container {
-    padding-bottom: 28px;
+    padding-bottom: 12px;
   }
 
   .hero h2 {
-    font-size: 26px;
+    font-size: 24px;
   }
 
   .hero p {
-    font-size: 16px;
+    font-size: 15px;
   }
 }
 
