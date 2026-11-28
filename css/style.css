@@ -519,61 +519,77 @@ section,
 # Hero Responsive Rules (Mobile & Tablet)
 --------------------------------------------------------------*/
 @media (max-width: 991px) {
+  /* Full-screen hero — image covers entire viewport as background */
   .hero {
     min-height: 100svh;
-    padding: 70px 20px 40px;
+    padding: 0;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
+    justify-content: flex-end;
+    align-items: stretch;
+    text-align: left;
     position: relative;
     overflow: hidden;
-    gap: 16px;
   }
 
-  .hero:before {
-    display: none;
-  }
-
-  /* Centered perfectly in the BLUE CIRCLE */
+  /* Full-screen background image */
   .hero img,
   .hero .hero-bg-img {
-    position: relative !important;
-    top: auto !important;
-    right: auto !important;
-    bottom: auto !important;
-    left: auto !important;
-    transform: none !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
     width: 100% !important;
-    max-width: 270px !important;
-    height: auto !important;
-    max-height: 38vh !important;
-    object-fit: contain !important;
-    object-position: center center !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    object-position: center top !important;
     opacity: 1 !important;
-    z-index: 2;
-    margin: 0 auto;
-    -webkit-mask-image: linear-gradient(to bottom, black 75%, transparent 100%);
-    mask-image: linear-gradient(to bottom, black 75%, transparent 100%);
-    filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.5));
+    z-index: 1;
+    transform: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    filter: none !important;
+    margin: 0 !important;
   }
 
-  /* Centered cleanly in the RED CIRCLE */
+  /* Dark gradient overlay so text is readable over image */
+  .hero:before {
+    display: block;
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      rgba(5, 11, 20, 0.08) 0%,
+      rgba(5, 11, 20, 0.15) 35%,
+      rgba(5, 11, 20, 0.70) 60%,
+      rgba(5, 11, 20, 0.95) 80%,
+      #050b14 100%
+    );
+  }
+
+  /* Text block at bottom */
   .hero .container {
     position: relative;
     z-index: 3;
     width: 100%;
-    padding: 0;
-    margin: 0 auto;
-    text-align: center;
+    max-width: 100%;
+    padding: 0 24px 48px;
+    margin: 0;
+    text-align: left;
   }
 
   .hero h2 {
     font-size: 36px;
-    line-height: 1.15;
+    line-height: 1.1;
     margin-bottom: 6px;
     color: #ffffff;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.6);
   }
 
   .hero p {
@@ -583,9 +599,9 @@ section,
   }
 
   .hero-actions {
-    margin-top: 18px;
+    margin-top: 20px;
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
@@ -593,7 +609,7 @@ section,
 
   .btn-hero-primary,
   .btn-hero-outline {
-    padding: 9px 22px;
+    padding: 10px 22px;
     font-size: 14px;
   }
 
@@ -605,19 +621,12 @@ section,
 }
 
 @media (max-width: 480px) {
-  .hero {
-    padding: 60px 15px 30px;
-    gap: 12px;
-  }
-
-  .hero img,
-  .hero .hero-bg-img {
-    max-width: 240px !important;
-    max-height: 34vh !important;
+  .hero .container {
+    padding: 0 20px 40px;
   }
 
   .hero h2 {
-    font-size: 30px;
+    font-size: 32px;
   }
 
   .hero p {
@@ -630,22 +639,14 @@ section,
 
   .btn-hero-primary,
   .btn-hero-outline {
-    padding: 8px 18px;
+    padding: 9px 18px;
     font-size: 13.5px;
   }
 }
 
 @media (max-height: 680px) and (max-width: 991px) {
-  .hero {
-    min-height: auto;
-    padding: 55px 15px 25px;
-    gap: 8px;
-  }
-
-  .hero img,
-  .hero .hero-bg-img {
-    max-height: 28vh !important;
-    max-width: 200px !important;
+  .hero .container {
+    padding-bottom: 28px;
   }
 
   .hero h2 {
@@ -1453,5 +1454,129 @@ section,
 
   .portfolio-card-links .link-group {
     flex-wrap: wrap;
+  }
+}
+
+/*--------------------------------------------------------------
+# Comprehensive Mobile Audit Fixes
+--------------------------------------------------------------*/
+
+/* Fix: prevent any horizontal overflow on mobile */
+@media (max-width: 991px) {
+  html, body {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
+  /* Fix: main content area should not have left margin on mobile (sidebar is hidden) */
+  .main {
+    margin-left: 0 !important;
+  }
+
+  /* Fix: section padding consistent on mobile */
+  section,
+  .section {
+    padding: 50px 0;
+    overflow: hidden;
+  }
+
+  /* Fix: section title bar align left on small screens */
+  .section-title {
+    padding-bottom: 30px;
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  /* Fix: stats items don't overflow on 2-col layout */
+  .stats .stats-item {
+    padding: 20px 16px;
+  }
+
+  .stats .stats-item i {
+    font-size: 32px;
+  }
+
+  .stats .stats-item .purecounter {
+    font-size: 36px;
+    margin-left: 48px;
+  }
+
+  .stats .stats-item p {
+    margin-left: 48px;
+    font-size: 12.5px;
+  }
+
+  /* Fix: Resume section timeline doesn't clip */
+  .resume .resume-item {
+    padding-left: 18px;
+  }
+
+  /* Fix: skill bars readable on small screens */
+  .skills .progress .skill {
+    font-size: 11.5px;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  /* Fix: service items stack cleanly */
+  .services .service-item {
+    padding: 22px 18px;
+  }
+
+  /* Fix: contact form doesn't overflow */
+  .contact .info-wrap,
+  .contact .php-email-form {
+    padding: 20px 16px;
+  }
+
+  /* Fix: portfolio hover overlay — on mobile use tap (always visible) */
+  @media (hover: none) {
+    .portfolio .portfolio-info {
+      opacity: 1;
+      background: rgba(4, 11, 20, 0.6);
+    }
+  }
+
+  /* Fix: footer text centering on mobile */
+  .footer .copyright,
+  .footer .credits {
+    text-align: center;
+  }
+
+  /* Fix: scroll-to-top button not overlapping footer on mobile */
+  .scroll-top {
+    bottom: 20px;
+    right: 12px;
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Fix: modal on mobile — ensure it scrolls and fits screen */
+  .modal-overlay {
+    padding: 10px;
+    align-items: flex-end;
+  }
+
+  .modal-content-box {
+    max-height: 92vh;
+    border-radius: 16px 16px 0 0;
+    padding: 22px 18px 32px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Fix: toast notification fits mobile width */
+  .toast-container {
+    width: calc(100% - 32px);
+    left: 16px;
+    right: 16px;
+    transform: translateX(0) translateY(120px);
+    border-radius: 16px;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .toast-container.active {
+    transform: translateX(0) translateY(0);
   }
 }
