@@ -521,70 +521,72 @@ section,
 @media (max-width: 991px) {
   .hero {
     min-height: 100svh;
-    padding: 30px 15px 40px;
+    padding: 70px 20px 40px;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: center;
     align-items: center;
+    text-align: center;
     position: relative;
     overflow: hidden;
+    gap: 16px;
   }
 
-  /* Seamless midnight gradient: transparent over face, deep obsidian over text */
   .hero:before {
-    content: "";
-    background: linear-gradient(180deg, rgba(5, 11, 20, 0) 0%, rgba(5, 11, 20, 0.15) 30%, rgba(5, 11, 20, 0.85) 58%, #050b14 85%);
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
+    display: none;
   }
 
-  /* Beautifully fitted, uncropped portrait at the top of the mobile screen */
+  /* Centered perfectly in the BLUE CIRCLE */
   .hero img,
   .hero .hero-bg-img {
-    position: absolute;
-    top: 25px;
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    width: auto;
-    max-width: 90%;
-    height: 48vh;
-    max-height: 400px;
-    object-fit: contain;
-    object-position: center top;
-    opacity: 0.96;
-    z-index: 1;
-    -webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
-    mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 270px !important;
+    height: auto !important;
+    max-height: 38vh !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+    opacity: 1 !important;
+    z-index: 2;
+    margin: 0 auto;
+    -webkit-mask-image: linear-gradient(to bottom, black 75%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 75%, transparent 100%);
+    filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.5));
   }
 
-  /* Hero headline and buttons sit strictly below face - ZERO overlap */
+  /* Centered cleanly in the RED CIRCLE */
   .hero .container {
     position: relative;
     z-index: 3;
     width: 100%;
+    padding: 0;
+    margin: 0 auto;
     text-align: center;
-    padding: 0 10px;
-    margin-top: auto;
   }
 
   .hero h2 {
     font-size: 36px;
     line-height: 1.15;
     margin-bottom: 6px;
+    color: #ffffff;
   }
 
   .hero p {
     font-size: 19px;
-    margin-top: 6px;
+    margin-top: 4px;
+    color: #cbd5e1;
   }
 
   .hero-actions {
-    margin-top: 20px;
+    margin-top: 18px;
     display: flex;
     justify-content: center;
+    align-items: center;
     flex-wrap: wrap;
     gap: 12px;
   }
@@ -604,15 +606,14 @@ section,
 
 @media (max-width: 480px) {
   .hero {
-    padding: 20px 10px 32px;
+    padding: 60px 15px 30px;
+    gap: 12px;
   }
 
   .hero img,
   .hero .hero-bg-img {
-    top: 20px;
-    height: 44vh;
-    max-height: 330px;
-    max-width: 280px;
+    max-width: 240px !important;
+    max-height: 34vh !important;
   }
 
   .hero h2 {
@@ -634,15 +635,25 @@ section,
   }
 }
 
-@media (max-height: 650px) and (max-width: 991px) {
+@media (max-height: 680px) and (max-width: 991px) {
   .hero {
     min-height: auto;
-    padding: 60px 10px 30px;
+    padding: 55px 15px 25px;
+    gap: 8px;
   }
 
   .hero img,
   .hero .hero-bg-img {
-    height: 220px;
+    max-height: 28vh !important;
+    max-width: 200px !important;
+  }
+
+  .hero h2 {
+    font-size: 26px;
+  }
+
+  .hero p {
+    font-size: 16px;
   }
 }
 
