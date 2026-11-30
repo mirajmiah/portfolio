@@ -40,6 +40,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // 2b. DYNAMIC COPYRIGHT YEAR
+  const copyrightYearEl = document.getElementById('copyrightYear');
+  if (copyrightYearEl) {
+    copyrightYearEl.textContent = new Date().getFullYear();
+  }
+
   // 3. STATS NUMBER COUNTER (SMOOTH FLICKER-FREE COUNT UP)
   let statsObserved = false;
   const animateCounters = () => {

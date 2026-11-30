@@ -1,33 +1,81 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
   <title>Miraj Miah | Software Developer &amp; CSE Student</title>
-  <meta name="description" content="Portfolio of Miraj Miah — Computer Science & Engineering student, full-stack developer, and CNS Trainee at Airports Authority of India (AAI), Bagdogra Airport.">
+  <meta name="description" content="Portfolio of Miraj Miah — Computer Science &amp; Engineering student, full-stack developer, and CNS Trainee at Airports Authority of India (AAI), Bagdogra Airport.">
   <meta name="keywords" content="Miraj Miah, Software Developer, CSE Student, Siliguri Institute of Technology, Full Stack Developer, Java, Python, React, Node.js">
+  <meta name="author" content="Miraj Miah">
+  <link rel="canonical" href="https://mirajmiah.github.io/portfolio/">
+
+  <!-- Mobile Browser Theme Color (Matches Midnight Obsidian Theme) -->
+  <meta name="theme-color" content="#050b14">
+  <meta name="msapplication-navbutton-color" content="#050b14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
   <!-- Favicons -->
   <link rel="icon" type="image/jpeg" href="public/images/miraj-profile.jpeg">
   <link rel="apple-touch-icon" href="public/images/miraj-profile.jpeg">
 
+  <!-- Performance Hints: Preload LCP Hero Image & Preconnect External CDNs -->
+  <link rel="preload" as="image" href="public/images/miraj-hero.jpg?v=4.3" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="dns-prefetch" href="https://dns.google">
+
   <!-- Open Graph / Social Sharing Meta Tags -->
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Miraj Miah Portfolio">
+  <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://mirajmiah.github.io/portfolio/">
   <meta property="og:title" content="Miraj Miah | Software Developer &amp; CSE Student">
   <meta property="og:description" content="Portfolio of Miraj Miah — Computer Science &amp; Engineering student, full-stack developer, and CNS Trainee at Airports Authority of India (AAI), Bagdogra Airport.">
-  <meta property="og:image" content="public/images/miraj-hero.jpg">
+  <meta property="og:image" content="https://mirajmiah.github.io/portfolio/public/images/miraj-hero.jpg">
 
   <!-- Twitter Meta Tags -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Miraj Miah | Software Developer &amp; CSE Student">
   <meta name="twitter:description" content="Portfolio of Miraj Miah — Computer Science &amp; Engineering student, full-stack developer, and CNS Trainee at Bagdogra Airport.">
-  <meta name="twitter:image" content="public/images/miraj-hero.jpg">
+  <meta name="twitter:image" content="https://mirajmiah.github.io/portfolio/public/images/miraj-hero.jpg">
+
+  <!-- Schema.org JSON-LD Structured Data for Search Engines -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Miraj Miah",
+    "url": "https://mirajmiah.github.io/portfolio/",
+    "image": "https://mirajmiah.github.io/portfolio/public/images/miraj-hero.jpg",
+    "jobTitle": "Software Developer & Computer Science Student",
+    "alumniOf": {
+      "@type": "CollegeOrUniversity",
+      "name": "Siliguri Institute of Technology"
+    },
+    "knowsAbout": [
+      "Java",
+      "Python",
+      "JavaScript",
+      "React.js",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "MySQL",
+      "SQLite",
+      "Full Stack Web Development",
+      "Object-Oriented Programming"
+    ],
+    "sameAs": [
+      "https://github.com/mirajmiah",
+      "https://www.linkedin.com/in/miraj-miah-3b30a82a2/"
+    ]
+  }
+  </script>
 
   <!-- Fonts -->
-  <link href="https://fonts.googleapis.com" rel="preconnect">
-  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,300;1,400;1,500&family=Poppins:wght@300;400;500;600;700&family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Vendor CSS Files -->
@@ -37,7 +85,7 @@
   <link href="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/css/glightbox.min.css" rel="stylesheet">
 
   <!-- Main CSS File -->
-  <link href="css/style.css?v=4.2" rel="stylesheet">
+  <link href="css/style.css?v=4.3" rel="stylesheet">
 </head>
 
 <body class="index-page">
@@ -47,7 +95,7 @@
     <button type="button" class="header-toggle d-xl-none bi bi-list" aria-label="Toggle navigation menu"></button>
 
     <div class="profile-img">
-      <img src="public/images/miraj-profile.jpeg" alt="Miraj Miah" class="img-fluid rounded-circle">
+      <img src="public/images/miraj-profile.jpeg" alt="Miraj Miah" class="img-fluid rounded-circle" loading="lazy" decoding="async">
     </div>
 
     <a href="#hero" class="logo d-flex align-items-center justify-content-center">
@@ -86,7 +134,7 @@
 
     <!-- ==================== HERO SECTION ==================== -->
     <section id="hero" class="hero section dark-background">
-      <img src="public/images/miraj-hero.jpg?v=4.2" alt="Miraj Miah" class="hero-bg-img" data-aos="fade-in">
+      <img src="public/images/miraj-hero.jpg?v=4.3" alt="Miraj Miah" class="hero-bg-img" loading="eager" fetchpriority="high" data-aos="fade-in">
 
       <div class="container" data-aos="fade-up" data-aos-delay="100">
         <h2>Miraj Miah</h2>
@@ -112,7 +160,7 @@
       <div class="container" data-aos="fade-up" data-aos-delay="100">
         <div class="row gy-4 justify-content-center align-items-center">
           <div class="col-lg-4">
-            <img src="public/images/miraj-profile.jpeg" class="img-fluid about-img" alt="Miraj Miah">
+            <img src="public/images/miraj-profile.jpeg" class="img-fluid about-img" alt="Miraj Miah" loading="lazy" decoding="async">
           </div>
           <div class="col-lg-8 content">
             <h2>Aspiring Software Developer &amp; CSE Student.</h2>
@@ -338,7 +386,7 @@
             <div class="col-lg-4 col-md-6 portfolio-item isotope-item filter-fullstack">
               <div class="portfolio-content h-100">
                 <div class="portfolio-thumb">
-                  <img src="public/images/talksy.jpg" class="img-fluid" alt="Talksy Communication Platform">
+                  <img src="public/images/talksy.jpg" class="img-fluid" alt="Talksy Communication Platform" loading="lazy" decoding="async">
                   <div class="portfolio-info">
                     <h4>Active Project</h4>
                     <p>Real-Time Communication Platform (React, Node, Socket.io)</p>
@@ -375,7 +423,7 @@
             <div class="col-lg-4 col-md-6 portfolio-item isotope-item filter-fullstack">
               <div class="portfolio-content h-100">
                 <div class="portfolio-thumb">
-                  <img src="public/images/student-system.jpg" class="img-fluid" alt="E-Commerce Web Application">
+                  <img src="public/images/student-system.jpg" class="img-fluid" alt="E-Commerce Web Application" loading="lazy" decoding="async">
                   <div class="portfolio-info">
                     <h4>In Development</h4>
                     <p>Full-Stack E-Commerce Solution (Node.js, Express, MongoDB)</p>
@@ -407,7 +455,7 @@
             <div class="col-lg-4 col-md-6 portfolio-item isotope-item filter-apps">
               <div class="portfolio-content h-100">
                 <div class="portfolio-thumb">
-                  <img src="public/images/grammar-assistant.jpg" class="img-fluid" alt="Medicine Reminder Application">
+                  <img src="public/images/grammar-assistant.jpg" class="img-fluid" alt="Medicine Reminder Application" loading="lazy" decoding="async">
                   <div class="portfolio-info">
                     <h4>Concept / Prototype</h4>
                     <p>Healthcare Medication Tracker (Java, SQLite, OOP)</p>
@@ -560,6 +608,7 @@
               <input type="hidden" name="_subject" value="New Portfolio Inquiry for Miraj Miah">
               <input type="hidden" name="_captcha" value="false">
               <input type="hidden" name="_template" value="table">
+              <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
 
               <div class="row gy-4">
                 <div class="col-md-6">
@@ -601,7 +650,7 @@
   <footer id="footer" class="footer position-relative light-background">
     <div class="container">
       <div class="copyright text-center">
-        <p>&copy; 2026 <strong class="px-1 sitename">Miraj Miah</strong>. All Rights Reserved</p>
+        <p>&copy; <span id="copyrightYear">2026</span> <strong class="px-1 sitename">Miraj Miah</strong>. All Rights Reserved</p>
       </div>
       <div class="credits">
         Designed &amp; built with passion by Miraj Miah
@@ -662,7 +711,7 @@
   <script src="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/js/glightbox.min.js"></script>
 
   <!-- Main JS File -->
-  <script type="module" src="js/script.js?v=4.2"></script>
+  <script type="module" src="js/script.js?v=4.3"></script>
 
 </body>
 </html>

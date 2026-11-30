@@ -579,7 +579,7 @@ section,
     z-index: 3;
     width: 100%;
     max-width: 100%;
-    padding: 0 20px 45px;
+    padding: 0 20px calc(42px + env(safe-area-inset-bottom, 0px));
     margin: 0 auto;
     text-align: center;
   }
